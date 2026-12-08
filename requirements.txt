@@ -1,0 +1,5 @@
+flask
+qrcode
+pyautogui; sys_platform != "linux"
+evdev; sys_platform == "linux"
+pillow; sys_platform != "linux"

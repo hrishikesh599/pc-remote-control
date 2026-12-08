@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#07070a">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Laptop Remote</title>
+<style>
+:root{--bg:#0b0c0f;--gold:#d8b878;--gold-hi:#f3e2b8;--ink:#17120a;--text:#f2efe8;--muted:#a09b90;
+  --glass:rgba(255,255,255,.055);--edge:rgba(255,255,255,.10)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{color:var(--text);font:500 15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(90% 45% at 50% -8%,rgba(216,184,120,.17),transparent 70%),
+  radial-gradient(80% 40% at 100% 100%,rgba(120,130,170,.14),transparent 70%),var(--bg)}
+main{max-width:480px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:14px 14px calc(10px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--edge);
+  border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+button{min-height:52px;padding:10px 6px;touch-action:manipulation;transition:transform .12s,border-color .2s}
+button:active{transform:scale(.97);border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea{width:100%;padding:14px 16px;user-select:text;-webkit-user-select:text}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.primary{background:linear-gradient(165deg,var(--gold-hi),var(--gold) 55%,#bd9a5c);color:var(--ink);border-color:transparent;
+  font-weight:700;box-shadow:0 10px 30px rgba(216,184,120,.22)}
+h1{font:400 20px Georgia,"Times New Roman",serif;letter-spacing:.05em;color:var(--gold-hi)}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:8px}
+header h1::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:9px;
+  vertical-align:middle;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+select{margin-left:auto;max-width:55%;padding:8px 10px;font-size:13px;border-radius:12px}
+option{background:#17181d}
+section{display:none;flex:1;min-height:0;overflow-y:auto;flex-direction:column;gap:10px;padding:2px}
+section.on{display:flex}
+section>*{flex-shrink:0}
+.g2,.g3{display:grid;gap:8px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+#pentools{display:contents}
+.clock{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--edge)}
+#timer{margin-right:auto;font:200 38px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold-hi)}
+.clock button{min-height:44px;padding:8px 14px;font-size:13px}
+#screen{display:block;width:100%;max-height:24vh;object-fit:contain;background:#000;border-radius:16px;border:1px solid var(--edge)}
+#slides textarea{flex:1 0 76px;resize:none}
+.deck{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:auto}
+.deck button{height:21vh;min-height:104px;max-height:190px;border-radius:26px;font-size:17px}
+.deck .primary{font:400 28px Georgia,serif;letter-spacing:.06em}
+.push{margin-top:auto}
+#pad{flex:1 0 160px;display:grid;place-items:center;text-align:center;line-height:1.9;color:var(--muted);touch-action:none;
+  border-radius:26px;border:1px solid var(--edge);background:var(--glass)}
+#draw.on{color:var(--gold-hi);border-color:var(--gold)}
+.compose{display:grid;grid-template-columns:1fr auto;gap:8px}.compose button{padding:10px 18px}
+.label{font-size:12px;color:var(--muted);margin:4px 4px -2px}
+#sent{text-align:center;color:var(--gold-hi);overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:22px;background:var(--glass);
+  border:1px solid var(--edge);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+nav button{display:grid;justify-items:center;gap:3px;min-height:52px;padding:7px 0 5px;font-size:11px;color:var(--muted);
+  background:none;border-color:transparent;box-shadow:none}
+nav button.on{color:var(--gold-hi);background:rgba(216,184,120,.15);border-color:rgba(216,184,120,.35)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#msg{color:#ffa79c;text-align:center;font-size:13px;padding-top:6px}
+#msg:empty{display:none}
+#login{margin:auto 0;display:grid;gap:12px;text-align:center;padding:32px 20px;border-radius:28px;background:var(--glass);border:1px solid var(--edge)}
+#login h1{font-size:30px;margin-bottom:10px}
+#pin{text-align:center;letter-spacing:.14em}
+.drop{display:grid;justify-items:center;gap:6px;padding:18px 14px;text-align:center;border-radius:22px;cursor:pointer;
+  border:1.5px dashed rgba(216,184,120,.45);background:rgba(216,184,120,.06)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop svg{width:44px;height:44px;padding:10px;border-radius:50%;color:var(--gold-hi);background:rgba(216,184,120,.16)}
+.drop span{max-width:100%;overflow-wrap:anywhere}
+.drop small{color:var(--muted);font-size:12px}
+.drop:active,.drop.chosen{border-style:solid;border-color:var(--gold)}
+.drop:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;pointer-events:none}
+@media (max-height:700px){.drop{padding:10px;gap:3px}.drop svg{display:none}button,nav button{min-height:44px}.deck button{height:88px;min-height:88px}#slides textarea{flex-basis:44px;min-height:44px;padding:10px 14px}section{gap:8px}}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="login">
+  <h1>Laptop Remote</h1>
+  <input id="pin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN shown on laptop">
+  <button class="primary" id="connect">Connect</button>
+</div>
+
+<div id="app" hidden>
+<header>
+  <h1>Remote</h1>
+  <select id="profile" aria-label="Presentation app">
+    <option value="any">Any app / not sure</option>
+    <option value="powerpoint">PowerPoint</option>
+    <option value="google">Google Slides</option>
+    <option value="impress">LibreOffice Impress</option>
+    <option value="pdf">PDF reader</option>
+  </select>
+</header>
+
+<section id="slides" class="on">
+  <div class="clock"><div id="timer">00:00</div><button id="tstart">Start timer</button><button id="treset">Reset</button></div>
+  <img id="screen" alt="Laptop screen" hidden>
+  <button id="peek">Show screen preview</button>
+  <div class="g3">
+    <button data-a="start">Start show</button><button data-a="end">Exit show</button>
+    <button data-a="black">Black</button><button data-a="white">White</button><button data-a="laser">Laser</button>
+    <div id="pentools"><button data-a="pen">Pen</button><button data-a="erase">Erase</button><button data-a="arrow">Arrow</button></div>
+  </div>
+  <textarea id="notes" aria-label="Speaker notes" placeholder="Speaker notes: type or paste them here"></textarea>
+  <div class="deck"><button data-a="prev">◀ Back</button><button class="primary" data-a="next">Next ▶</button></div>
+</section>
+
+<section id="docs">
+  <div class="g2 push"><button data-a="home">First page</button><button data-a="last">Last page</button></div>
+  <div class="g3"><button data-a="zoomout">Zoom −</button><button data-a="zoomreset">Reset zoom</button><button data-a="zoomin">Zoom +</button></div>
+  <button data-a="fullscreen">Browser full screen</button>
+  <div class="g2"><button data-a="up">Scroll ↑</button><button data-a="down">Scroll ↓</button></div>
+  <div class="deck"><button data-a="pageup">▲ Up</button><button class="primary" data-a="pagedown">Down ▼</button></div>
+</section>
+
+<section id="mouse">
+  <div id="pad">Drag to move · tap to click<br>two fingers to scroll</div>
+  <div class="g3"><button id="lclick">Left click</button><button id="draw" aria-pressed="false">Draw mode: off</button><button id="rclick">Right click</button></div>
+  <div class="compose"><input id="text" placeholder="Type to laptop (English)" autocomplete="off"><button class="primary" id="send">Send</button></div>
+  <div class="g2"><button data-a="enter">Enter</button><button data-a="backspace">⌫ Delete</button></div>
+</section>
+
+<section id="media">
+  <div class="label">Send a file</div>
+  <label class="drop">
+    <input type="file" id="file">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+    <span id="fname">Tap to choose a file</span>
+    <small id="fsize">Photos, slides, PDFs · up to about 100 MB</small>
+  </label>
+  <button id="upload" disabled>Send file to laptop</button>
+  <div id="sent" role="status"></div>
+  <div class="label push">Window</div>
+  <div class="g2"><button data-a="switch">Switch window</button><button data-a="tab">Tab key</button></div>
+  <div class="label">Sound</div>
+  <div class="g3"><button data-a="voldown">Vol −</button><button data-a="mute">Mute</button><button data-a="volup">Vol +</button></div>
+  <div class="deck" style="grid-template-columns:1fr 2fr 1fr"><button data-a="prevtrack" aria-label="Previous track">⏮</button><button class="primary" data-a="playpause" aria-label="Play or pause">⏯</button><button data-a="nexttrack" aria-label="Next track">⏭</button></div>
+</section>
+
+<nav>
+  <button data-tab="slides" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Slides</button>
+  <button data-tab="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>PDF</button>
+  <button data-tab="mouse"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/></svg>Touchpad</button>
+  <button data-tab="media"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l11 7-11 7z"/></svg>Media</button>
+</nav>
+</div>
+<div id="msg" role="alert"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let pin = "";
+try { pin = sessionStorage.getItem("pin") || ""; } catch (e) {}
+
+async function api(path, data) {
+  try {
+    const r = await fetch("/api/" + path, {method: "POST",
+      headers: {"Content-Type": "application/json", "X-Pin": pin},
+      body: JSON.stringify(data || {})});
+    const j = await r.json().catch(() => ({error: "Laptop could not do that (see its terminal)"}));
+    $("msg").textContent = j.error || "";
+    if (r.status === 401) { $("app").hidden = true; $("login").hidden = false; }
+    return r.ok;
+  } catch (e) {
+    $("msg").textContent = "Can't reach the laptop";
+    return false;
+  }
+}
+
+async function connect() {
+  if (await api("ping")) {
+    try { sessionStorage.setItem("pin", pin); } catch (e) {}
+    $("login").hidden = true; $("app").hidden = false;
+  }
+}
+$("connect").onclick = () => { pin = $("pin").value.trim(); connect(); };
+if (pin) connect();
+
+document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+  navigator.vibrate?.(20);
+  api("action", {name: b.dataset.a, app: $("profile").value});
+});
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+});
+
+// Show only the buttons the chosen app supports
+function applyProfile() {
+  const p = $("profile").value;
+  document.querySelector("[data-a=start]").hidden = p === "any";
+  document.querySelector("[data-a=laser]").hidden = !["powerpoint", "google"].includes(p);
+  ["black", "white"].forEach(a => document.querySelector(`[data-a=${a}]`).hidden = p === "pdf");
+  $("pentools").hidden = p !== "powerpoint";
+  try { localStorage.setItem("profile", p); } catch (e) {}
+}
+try { $("profile").value = localStorage.getItem("profile") || "any"; } catch (e) {}
+if (!$("profile").value) $("profile").value = "any";
+$("profile").onchange = applyProfile;
+applyProfile();
+
+// Presentation timer: buzzes every 5 minutes (on phones that support vibration)
+let started = 0, saved = 0, tick = null, buzzed = 0;
+function show() {
+  const s = Math.floor((saved + (tick ? Date.now() - started : 0)) / 1000);
+  $("timer").textContent = [Math.floor(s / 60), s % 60].map(n => String(n).padStart(2, "0")).join(":");
+  const five = Math.floor(s / 300);
+  if (five > buzzed) { buzzed = five; navigator.vibrate?.([300, 150, 300]); }
+}
+$("tstart").onclick = () => {
+  if (tick) { clearInterval(tick); tick = null; saved += Date.now() - started; }
+  else { started = Date.now(); tick = setInterval(show, 500); }
+  $("tstart").textContent = tick ? "Pause timer" : "Start timer";
+};
+$("treset").onclick = () => { saved = 0; buzzed = 0; started = Date.now(); show(); };
+
+// Touchpad: movements are batched so only one request is in flight
+let last = null, travel = 0, dx = 0, dy = 0, sy = 0, fingers = 0;
+let drawing = false, held = false, sending = null, queue = Promise.resolve();
+function flush() {
+  if (!sending) sending = queue.then(drain).finally(() => sending = null);
+  return sending;
+}
+function hold(down) {
+  if (held === down) return;
+  held = down;
+  const before = sending || queue;
+  queue = before.then(() => api("mouse", {type: down ? "down" : "up"}));
+}
+async function drain() {
+  while (Math.round(dx) || Math.round(dy) || Math.trunc(sy)) {
+    if (Math.trunc(sy)) {
+      const n = Math.trunc(sy); sy -= n;
+      await api("mouse", {type: "scroll", dy: n});
+    } else {
+      const m = {type: "move", dx: Math.round(dx), dy: Math.round(dy)};
+      dx -= m.dx; dy -= m.dy;
+      await api("mouse", m);
+    }
+  }
+}
+const pad = $("pad");
+pad.addEventListener("touchstart", e => {
+  if (e.touches.length === 1) { travel = 0; fingers = 1; } else fingers = 2;
+  last = e.touches[0];
+  if (drawing && e.touches.length === 1) hold(true); else hold(false);
+});
+pad.addEventListener("touchmove", e => {
+  e.preventDefault();
+  const t = e.touches[0], x = t.clientX - last.clientX, y = t.clientY - last.clientY;
+  last = t;
+  travel += Math.abs(x) + Math.abs(y);
+  if (e.touches.length > 1) sy += y / 20; else if (fingers === 1) { dx += x * 1.8; dy += y * 1.8; }
+  flush();
+}, {passive: false});
+pad.addEventListener("touchend", e => {
+  if (e.touches.length) return;
+  if (held) hold(false);
+  else if (fingers === 1 && travel < 8) api("mouse", {type: "click"});
+});
+pad.addEventListener("touchcancel", () => hold(false));
+$("draw").onclick = () => {
+  drawing = !drawing;
+  $("draw").textContent = "Draw mode: " + (drawing ? "on" : "off");
+  $("draw").classList.toggle("on", drawing);
+  $("draw").setAttribute("aria-pressed", drawing);
+};
+$("lclick").onclick = () => api("mouse", {type: "click"});
+$("rclick").onclick = () => api("mouse", {type: "click", button: "right"});
+$("send").onclick = async () => { if (await api("type", {text: $("text").value})) $("text").value = ""; };
+
+// Screen preview: fetches a new picture after the previous one arrives
+let peeking = false, timer = null, shot = 0;
+function setPeek(on) {
+  peeking = on; shot++; clearTimeout(timer);
+  $("peek").textContent = on ? "Hide screen preview" : "Show screen preview";
+  $("slides").classList.toggle("peeking", on);
+  if (on) refresh(shot); else $("screen").hidden = true;
+}
+async function refresh(id) {
+  if (!document.hidden && $("slides").classList.contains("on")) {
+    try {
+      const r = await fetch("/api/screen", {headers: {"X-Pin": pin}});
+      if (id !== shot) return;
+      if (!r.ok) {
+        $("msg").textContent = (await r.json()).error;
+        return setPeek(false);
+      }
+      const url = URL.createObjectURL(await r.blob()), old = $("screen").src;
+      if (id !== shot) return URL.revokeObjectURL(url);
+      $("screen").src = url; $("screen").hidden = false;
+      if (old.startsWith("blob:")) URL.revokeObjectURL(old);
+    } catch (e) { $("msg").textContent = "Can't reach the laptop"; }
+  }
+  if (id === shot) timer = setTimeout(() => refresh(id), 1200);
+}
+$("peek").onclick = () => setPeek(!peeking);
+
+try { $("notes").value = localStorage.getItem("notes") || ""; } catch (e) {}
+$("notes").oninput = () => { try { localStorage.setItem("notes", $("notes").value); } catch (e) {} };
+
+function showFile() {
+  const f = $("file").files[0];
+  $("fname").textContent = f ? f.name : "Tap to choose a file";
+  $("fsize").textContent = !f ? "Photos, slides, PDFs · up to about 100 MB"
+    : f.size < 1e6 ? Math.max(1, Math.round(f.size / 1e3)) + " KB" : (f.size / 1e6).toFixed(1) + " MB";
+  document.querySelector(".drop").classList.toggle("chosen", !!f);
+  $("upload").disabled = !f;
+}
+$("file").onchange = () => { $("sent").textContent = ""; showFile(); };
+showFile();
+
+$("upload").onclick = async () => {
+  const f = $("file").files[0];
+  if (!f) { $("sent").textContent = "Choose a file first"; return; }
+  if (f.size > 99e6) { $("sent").textContent = "File is too big (limit about 100 MB)"; return; }
+  const form = new FormData();
+  form.append("file", f);
+  $("sent").textContent = "Sending…";
+  $("upload").disabled = true;
+  try {
+    const r = await fetch("/api/upload", {method: "POST", headers: {"X-Pin": pin}, body: form});
+    const j = await r.json();
+    $("sent").textContent = j.ok ? "Saved to Downloads/LaptopRemote/" + j.name : j.error;
+    if (j.ok) $("file").value = "";
+  } catch (e) { $("sent").textContent = "Sending failed"; }
+  showFile();
+};
+</script>
+</body>
+</html>
